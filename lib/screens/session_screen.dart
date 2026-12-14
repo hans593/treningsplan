@@ -7,6 +7,7 @@ import '../health_sync.dart';
 import '../main.dart';
 import '../models.dart';
 import '../move.dart';
+import '../plan_generator.dart';
 import '../widgets.dart';
 import 'extra_session_screen.dart';
 import 'guided_screen.dart';
@@ -108,7 +109,17 @@ class SessionScreen extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Text(
-                switch (s.type) {
+                s.ski ? switch (s.type) {
+                  SessionType.motbakke =>
+                    '10 min rolig skigåing som oppvarming. Deretter ${s.reps} drag à ${fmtSek(s.workSec)} opp en bakke – '
+                        'diagonalgang eller fiskebein, tydelig andpusten men ikke maks. Gli rolig ned i ${fmtSek(s.restSec)} '
+                        'mellom dragene. Avslutt med 15 min jevn skigåing og 5 min rolig.',
+                  SessionType.langtur =>
+                    'Langtur på ski i ${s.minutes} minutter, klassisk eller skøyting, i et tempo der du fortsatt kan snakke.',
+                  SessionType.kondisjon =>
+                    'Skitur i kupert løype i ${s.minutes} minutter. Jobb litt i motbakkene, ta det rolig ned.',
+                  _ => 'Rolig skitur og lett tøying i ${s.minutes} minutter.',
+                } : switch (s.type) {
                   SessionType.motbakke =>
                     '10 min rask gange som oppvarming. Deretter ${s.reps} drag à ${fmtSek(s.workSec)} opp en bakke – '
                         'rask gange eller lett løping, tydelig andpusten men ikke maks. Gå rolig ned i ${fmtSek(s.restSec)} '
@@ -128,8 +139,9 @@ class SessionScreen extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(color: warnBg, borderRadius: BorderRadius.circular(10)),
-            child: const Text('Stopp ved brystsmerter, svimmelhet eller uvanlig tung pust. '
-                'Vondt i kne, hofte eller akilles? Bytt jogging med rask gange.',
+            child: Text(
+                'Stopp ved brystsmerter, svimmelhet eller uvanlig tung pust. '
+                '${s.ski ? 'Kald luft: start rolig og pust gjennom et buff ved sterk kulde.' : 'Vondt i kne, hofte eller akilles? Bytt jogging med rask gange.'}',
                 style: TextStyle(color: warnFg, fontSize: 14)),
           ),
         ],
@@ -288,6 +300,18 @@ class SessionScreen extends StatelessWidget {
               ),
             ),
           ]),
+          if (canSki(s)) ...[
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: () {
+                app.setSessionSki(s, !s.ski);
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                    content: Text(s.ski ? 'Økta går på ski – samme tid og anstrengelse' : 'Økta går til fots igjen')));
+              },
+              icon: Icon(s.ski ? Icons.directions_walk : Icons.downhill_skiing),
+              label: Text(s.ski ? 'Gå til fots i stedet' : 'Gå på ski i stedet'),
+            ),
+          ],
         ],
       ],
     );
@@ -461,7 +485,7 @@ Future<void> easeSheet(BuildContext context, Session s) async {
           if (s.type != SessionType.restitusjon)
             ListTile(
               leading: const Icon(Icons.directions_walk),
-              title: const Text('Bytt til rolig tur'),
+              title: Text(s.ski ? 'Bytt til rolig skitur' : 'Bytt til rolig tur'),
               subtitle: const Text('Inntil 30 minutter i rolig tempo'),
               onTap: () => Navigator.pop(ctx, Ease.rolig),
             ),

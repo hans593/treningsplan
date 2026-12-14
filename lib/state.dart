@@ -361,6 +361,15 @@ class AppState extends ChangeNotifier {
     }
     profile = np;
     weeks = rebuilt;
+    // Langrenn slått på eller av: gjelder også resten av inneværende uke.
+    final skiNow = np.has(Activity.ski);
+    if (skiNow != old.has(Activity.ski)) {
+      for (final s in keep.expand((w) => w.sessions)) {
+        if (s.status == SessionStatus.planlagt && !s.extra && !s.date.isBefore(today) && canSki(s)) {
+          setSki(s, skiNow && isSkiSeason(s.date), np);
+        }
+      }
+    }
     // Fravær som går inn i kommende uker, gjelder fortsatt.
     _applyAbsenceMarks();
     if (currentWeightKg != null) {
@@ -730,6 +739,13 @@ class AppState extends ChangeNotifier {
     final ok = applyMove(weeks, s, o);
     if (ok) _changed();
     return ok;
+  }
+
+  /// Gå en planlagt kondisjonsøkt på ski eller til fots. Bare økter som ikke er gjort.
+  void setSessionSki(Session s, bool ski) {
+    if (s.status != SessionStatus.planlagt || s.extra || !canSki(s)) return;
+    setSki(s, ski, profile);
+    _changed();
   }
 
   /// «Gjør lettere i dag» – bare for økter som ikke er gjort.

@@ -200,7 +200,7 @@ Session _buildSession(Profile p, WeekPlan w, SessionType type, DateTime date, do
         reps: reps,
         workSec: work,
         restSec: rest,
-      );
+      ).._skiDefault(p);
     case SessionType.styrkeA:
     case SessionType.styrkeB:
       var rounds = lvl < 0.25 ? 2 : 3;
@@ -248,7 +248,7 @@ Session _buildSession(Profile p, WeekPlan w, SessionType type, DateTime date, do
         title: 'Langtur – rask gange',
         minutes: minutes,
         effort: Effort.lett,
-      );
+      ).._skiDefault(p);
     case SessionType.kondisjon:
       var minutes = _round5(25 + lvl * 30);
       if (deload) minutes = _round5(minutes * 0.8);
@@ -259,7 +259,7 @@ Session _buildSession(Profile p, WeekPlan w, SessionType type, DateTime date, do
         title: jogs ? 'Jogg/gange' : 'Rask gange, kupert',
         minutes: minutes,
         effort: Effort.moderat,
-      );
+      ).._skiDefault(p);
     case SessionType.restitusjon:
       return Session(
         id: id,
@@ -268,7 +268,50 @@ Session _buildSession(Profile p, WeekPlan w, SessionType type, DateTime date, do
         title: 'Rolig tur og tøying',
         minutes: deload ? 20 : 30,
         effort: Effort.lett,
-      );
+      ).._skiDefault(p);
+  }
+}
+
+// ---------- Ski (langrenn) ----------
+
+/// Skisesongen: desember–mars. Da legges kondisjonsøktene på ski når «Langrenn» er valgt.
+bool isSkiSeason(DateTime d) => d.month == 12 || d.month <= 3;
+
+/// Kondisjonsøkter (alt annet enn styrke) kan gås på ski.
+bool canSki(Session s) => s.category == Category.kondisjon;
+
+extension on Session {
+  void _skiDefault(Profile p) {
+    if (p.has(Activity.ski) && isSkiSeason(date)) setSki(this, true, p);
+  }
+}
+
+/// Tittel for en kondisjonsøkt på ski eller til fots.
+String enduranceTitle(SessionType type, Profile? p, {required bool ski}) {
+  final hills = p?.has(Activity.motbakker) ?? true;
+  final jogs = p?.has(Activity.jogging) ?? false;
+  return switch (type) {
+    SessionType.motbakke => ski ? 'Motbakkeintervaller på ski' : (hills ? 'Motbakkeintervaller' : 'Intervaller, rask gange'),
+    SessionType.langtur => ski ? 'Langtur på ski' : 'Langtur – rask gange',
+    SessionType.kondisjon => ski ? 'Skitur, kupert' : (jogs ? 'Jogg/gange' : 'Rask gange, kupert'),
+    _ => ski ? 'Rolig skitur og tøying' : 'Rolig tur og tøying',
+  };
+}
+
+/// Gå økta på ski eller til fots. Tid, anstrengelse og drag er de samme,
+/// så belastningen og trygghetsreglene endres ikke.
+void setSki(Session s, bool ski, Profile? p) {
+  if (!canSki(s) || s.extra) return;
+  s.ski = ski;
+  if (s.ease == Ease.rolig) {
+    s.title = ski ? 'Rolig skitur (lettere i dag)' : 'Rolig tur (lettere i dag)';
+  } else if (!isCompensationSession(s)) {
+    s.title = enduranceTitle(s.type, p, ski: ski);
+  } else {
+    // Flyttet økt eller ekstra rolig tur: behold tittelen, men vis at den går på ski.
+    var t = s.title.replaceAll(' (på ski)', '').replaceAll('Rolig skitur', 'Rolig tur');
+    if (ski) t = t.contains('Rolig tur') ? t.replaceFirst('Rolig tur', 'Rolig skitur') : (t.contains('ski') ? t : '$t (på ski)');
+    s.title = t;
   }
 }
 
@@ -391,7 +434,7 @@ void applyEase(Session s, Ease e) {
       s.note = 'Kortere i dag';
     case Ease.rolig:
       s.type = SessionType.restitusjon;
-      s.title = 'Rolig tur (lettere i dag)';
+      s.title = s.ski ? 'Rolig skitur (lettere i dag)' : 'Rolig tur (lettere i dag)';
       s.minutes = min(30, s.minutes);
       s.effort = Effort.lett;
       s.reps = 0;
@@ -451,6 +494,7 @@ void regenerateFrom(Profile p, List<WeekPlan> weeks, int fromIndex, {int progres
           f.minutes += o.addedMin;
           f.note = o.note;
         }
+        if (o.ski != f.ski) setSki(f, o.ski, p); // brukerens valg av ski/til fots beholdes
         if (o.ease != null) applyEase(f, o.ease!);
         fresh.add(f);
       }

@@ -4,7 +4,7 @@ enum Intensity { rolig, moderat, krevende }
 
 enum Fitness { liteAktiv, gaarRaskt, kanJogge, trenerJevnlig }
 
-enum Activity { manualer, raskGange, motbakker, jogging, benk }
+enum Activity { manualer, raskGange, motbakker, jogging, benk, ski }
 
 /// Mål for planen: gå ned i vekt, eller holde vekten / bedre form.
 enum GoalType { vektned, holde }
@@ -237,6 +237,9 @@ class Session {
   /// Id til økta fra klokka som krysset av eller registrerte denne (se AppState.watchLog).
   String? watchId;
 
+  /// Gås på ski (langrenn) i stedet for til fots. Samme tid og anstrengelse.
+  bool ski;
+
   Session({
     required this.id,
     required DateTime date,
@@ -261,11 +264,15 @@ class Session {
     List<String>? compRefs,
     Map<String, ExLog>? exLog,
     this.watchId,
+    this.ski = false,
   })  : date = dateOnly(date),
         compRefs = compRefs ?? [],
         exLog = exLog ?? {};
 
   bool get isHard => effort == Effort.hard;
+
+  /// Økta er (eller var) på ski – også eldre ekstraøkter registrert som «Langrenn / ski».
+  bool get onSki => ski || title.toLowerCase().contains('langrenn');
 
   Category get category => categoryOf(type);
 
@@ -322,6 +329,7 @@ class Session {
         'compRefs': compRefs,
         'exLog': exLog.map((k, v) => MapEntry(k, v.toJson())),
         if (watchId != null) 'watchId': watchId,
+        if (ski) 'ski': true,
       };
 
   factory Session.fromJson(Map<String, dynamic> j) => Session(
@@ -348,6 +356,7 @@ class Session {
         compRefs: (j['compRefs'] as List?)?.cast<String>(),
         exLog: (j['exLog'] as Map?)?.map((k, v) => MapEntry(k as String, ExLog.fromJson(Map<String, dynamic>.from(v)))),
         watchId: j['watchId'],
+        ski: j['ski'] ?? false,
       );
 }
 

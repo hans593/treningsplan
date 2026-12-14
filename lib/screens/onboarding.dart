@@ -377,6 +377,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     (Activity.motbakker, 'Motbakker'),
                     (Activity.jogging, 'Jogging'),
                     (Activity.raskGange, 'Rask gange'),
+                    (Activity.ski, 'Langrenn'),
                     (Activity.manualer, 'Manualer'),
                     (Activity.benk, 'Stødig stol eller benk'),
                   ])
@@ -393,6 +394,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       : 'Uten manualer får du øvelser med egen kroppsvekt.',
                   style: const TextStyle(color: muted, fontSize: 14),
                 ),
+                if (_activities.contains(Activity.ski)) ...[
+                  const SizedBox(height: 6),
+                  const Text(
+                    'Langrenn: turer og intervaller legges på ski fra desember til mars. '
+                    'Du kan bytte hver økt mellom ski og til fots, f.eks. når det er lite snø.',
+                    style: TextStyle(color: muted, fontSize: 14),
+                  ),
+                ],
               ]),
               const SizedBox(height: 12),
               _section('Helse', [

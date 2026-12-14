@@ -12,6 +12,7 @@ enum ExtraKind {
   styrke('Styrketrening', SessionType.styrkeA, Effort.moderat, 35),
   sykling('Sykling', SessionType.kondisjon, Effort.moderat, 45),
   ski('Langrenn / ski', SessionType.kondisjon, Effort.moderat, 60),
+  skiIntervaller('Langrenn – intervaller', SessionType.motbakke, Effort.hard, 45),
   annet('Annen aktivitet', SessionType.restitusjon, Effort.lett, 30);
 
   final String label;

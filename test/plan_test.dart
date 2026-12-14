@@ -5,7 +5,7 @@ import 'package:treningsplan/models.dart';
 import 'package:treningsplan/plan_generator.dart';
 import 'package:treningsplan/state.dart';
 
-Profile hansProfil({Intensity intensity = Intensity.moderat, int days = 5}) => Profile(
+Profile hansProfil({Intensity intensity = Intensity.moderat, int days = 5, bool ski = false}) => Profile(
       age: 67,
       heightCm: 182,
       weightKg: 95,
@@ -16,7 +16,7 @@ Profile hansProfil({Intensity intensity = Intensity.moderat, int days = 5}) => P
       intensity: intensity,
       daysPerWeek: days,
       minutesPerSession: 45,
-      activities: Activity.values.toSet(),
+      activities: Activity.values.where((a) => ski || a != Activity.ski).toSet(),
     );
 
 List<Session> allSessions(List<WeekPlan> weeks) => [for (final w in weeks) ...w.sessions];

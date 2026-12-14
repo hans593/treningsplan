@@ -123,7 +123,7 @@ List<CompensationOption> compensationOptions({
     var effort = missed.effort;
     String why;
     if (convertToEasy) {
-      title = 'Rolig tur (erstatter intervaller)';
+      title = missed.ski ? 'Rolig skitur (erstatter intervaller)' : 'Rolig tur (erstatter intervaller)';
       minutes = min(40, missed.minutes);
       effort = Effort.lett;
       why = 'Intervaller kan ikke ligge inntil en annen hard økt, så den byttes til en rolig tur.';
@@ -155,6 +155,7 @@ List<CompensationOption> compensationOptions({
           restSec: convertToEasy ? 0 : missed.restSec,
           rounds: missed.rounds,
           circuit: missed.circuit,
+          ski: missed.ski,
           note: 'Flyttet fra ${fmtUkedag(missed.date).toLowerCase()}',
         ));
         w.sessions.sort((a, b) => a.date.compareTo(b.date));

@@ -4,6 +4,7 @@
 import 'dart:math';
 
 import 'models.dart';
+import 'plan_generator.dart';
 import 'state.dart';
 
 enum WatchActivity { gange, lop, sykling, ski, kondisjon, intervall, styrke, annet }
@@ -246,7 +247,10 @@ Effort effortFor(ImportedWorkout w, int age, {int? maxHr, bool ignoreHr = false}
     };
   }
   if (w.maxHr != null && w.maxHr! >= hrMax * 0.85 && w.minutes >= 20 &&
-      (w.activity == WatchActivity.gange || w.activity == WatchActivity.lop || w.activity == WatchActivity.intervall)) {
+      (w.activity == WatchActivity.gange ||
+          w.activity == WatchActivity.lop ||
+          w.activity == WatchActivity.ski ||
+          w.activity == WatchActivity.intervall)) {
     return Effort.hard;
   }
   if (w.avgHr != null && w.avgHr! > 40) {
@@ -351,6 +355,8 @@ void _register(AppState app, ImportedWorkout w, WatchData data, ImportResult res
     } else {
       app.backRegister(planned);
     }
+    // Gått på ski i stedet for til fots: vis økta som skiøkt.
+    if (w.activity == WatchActivity.ski && !planned.ski) setSki(planned, true, p);
     planned.note = 'Fra klokka: ${_detail(w)}';
     planned.watchId = w.id;
     data.outcome = 'Krysset av «${planned.title}»';

@@ -79,24 +79,38 @@ List<WorkoutStep> stepsFor(
 
   switch (s.type) {
     case SessionType.motbakke:
-      steps.add(const WorkoutStep('Oppvarming', 'Rask gange, øk tempoet gradvis',
-          seconds: 600, speech: 'Start økt. Oppvarming med rask gange i ti minutter. Øk tempoet gradvis.', countdown: true));
+      final ski = s.ski;
+      steps.add(WorkoutStep('Oppvarming', ski ? 'Rolig skigåing, øk tempoet gradvis' : 'Rask gange, øk tempoet gradvis',
+          seconds: 600,
+          speech: ski
+              ? 'Start økt. Oppvarming på ski i ti minutter. Øk tempoet gradvis.'
+              : 'Start økt. Oppvarming med rask gange i ti minutter. Øk tempoet gradvis.',
+          countdown: true));
       for (var i = 1; i <= s.reps; i++) {
-        steps.add(WorkoutStep('Opp bakken – drag $i av ${s.reps}', 'Rask gange eller lett løping. Anstrengelse 7–8 av 10.',
+        steps.add(WorkoutStep('Opp bakken – drag $i av ${s.reps}',
+            ski ? 'Diagonalgang eller fiskebein. Anstrengelse 7–8 av 10.' : 'Rask gange eller lett løping. Anstrengelse 7–8 av 10.',
             seconds: s.workSec,
             isWork: true,
             countdown: true,
             speech: 'Start. Drag $i av ${s.reps}. Opp bakken i ${_tid(s.workSec)}.'));
         if (i < s.reps) {
           final r = s.restSec + extraRest;
-          steps.add(WorkoutStep('Rolig ned', 'Gå rolig ned bakken og hent deg inn',
-              seconds: r, isRest: true, countdown: true, speech: 'Pause. Gå rolig ned i ${_tid(r)}.'));
+          steps.add(WorkoutStep(ski ? 'Rolig ned' : 'Rolig ned',
+              ski ? 'Gli rolig ned og hent deg inn' : 'Gå rolig ned bakken og hent deg inn',
+              seconds: r,
+              isRest: true,
+              countdown: true,
+              speech: ski ? 'Pause. Gli rolig ned og hent deg inn i ${_tid(r)}.' : 'Pause. Gå rolig ned i ${_tid(r)}.'));
         }
       }
-      steps.add(const WorkoutStep('Rask gange', 'Jevnt tempo, du kan fortsatt snakke',
-          seconds: 900, countdown: true, speech: 'Bra! Nå rask gange i femten minutter.'));
-      steps.add(const WorkoutStep('Nedtrapping', 'Rolig gange',
-          seconds: 300, speech: 'Nedtrapping. Rolig gange i fem minutter.', countdown: true));
+      steps.add(WorkoutStep(ski ? 'Jevn skigåing' : 'Rask gange', 'Jevnt tempo, du kan fortsatt snakke',
+          seconds: 900,
+          countdown: true,
+          speech: ski ? 'Bra! Nå jevn skigåing i femten minutter.' : 'Bra! Nå rask gange i femten minutter.'));
+      steps.add(WorkoutStep('Nedtrapping', ski ? 'Rolig på ski' : 'Rolig gange',
+          seconds: 300,
+          speech: ski ? 'Nedtrapping. Rolig på ski i fem minutter.' : 'Nedtrapping. Rolig gange i fem minutter.',
+          countdown: true));
     case SessionType.styrkeA:
     case SessionType.styrkeB:
       final a = s.type == SessionType.styrkeA;
@@ -136,10 +150,16 @@ List<WorkoutStep> stepsFor(
             seconds: 30, exerciseId: 'balanse', speech: 'Bytt. Høyre bein i tretti sekunder.', countdown: true));
       }
     case SessionType.langtur:
-      steps.add(WorkoutStep('Langtur', 'Rask gange i variert terreng. Du skal kunne snakke.',
-          seconds: s.minutes * 60, countdown: true, speech: 'Start økt. Langtur i ${_tid(s.minutes * 60)}. God tur!'));
+      steps.add(WorkoutStep(s.ski ? 'Langtur på ski' : 'Langtur',
+          s.ski ? 'Rolig og jevnt på ski. Du skal kunne snakke.' : 'Rask gange i variert terreng. Du skal kunne snakke.',
+          seconds: s.minutes * 60,
+          countdown: true,
+          speech: s.ski
+              ? 'Start økt. Langtur på ski i ${_tid(s.minutes * 60)}. God tur!'
+              : 'Start økt. Langtur i ${_tid(s.minutes * 60)}. God tur!'));
     case SessionType.kondisjon:
-      steps.add(WorkoutStep(s.title, 'Veksle mellom jogging og rask gange. Anstrengelse 4–6.',
+      steps.add(WorkoutStep(s.title,
+          s.ski ? 'Kupert løype, jobb litt i motbakkene. Anstrengelse 4–6.' : 'Veksle mellom jogging og rask gange. Anstrengelse 4–6.',
           seconds: s.minutes * 60, countdown: true, speech: 'Start økt. ${s.title} i ${_tid(s.minutes * 60)}.'));
     case SessionType.restitusjon:
       steps.add(WorkoutStep(s.title, 'Rolig tempo, løs opp kroppen',

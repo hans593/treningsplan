@@ -7,6 +7,9 @@ const muted = Color(0xFF46514B);
 const warnBg = Color(0xFFFBEADF);
 const warnFg = Color(0xFF8A3A10);
 
+/// Ikon for en økt: skiløper for økter på ski, ellers etter type.
+IconData iconForSession(Session s) => s.onSki ? Icons.downhill_skiing : iconFor(s.type);
+
 IconData iconFor(SessionType t) => switch (t) {
       SessionType.motbakke => Icons.terrain,
       SessionType.styrkeA || SessionType.styrkeB => Icons.fitness_center,
@@ -87,7 +90,7 @@ class SessionTile extends StatelessWidget {
               ]),
             ),
             const SizedBox(width: 10),
-            Icon(iconFor(s.type), color: isToday ? Colors.white : cs.primary, size: 22),
+            Icon(iconForSession(s), color: isToday ? Colors.white : cs.primary, size: 22),
             const SizedBox(width: 10),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

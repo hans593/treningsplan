@@ -39,6 +39,13 @@ Hvis du står over en økt, foreslår appen hvordan du tar den igjen.
   borte en stund uten å registrere det, foreslår appen fravær samlet i stedet for mange varsler.
   «Tilbake nå» avslutter fraværet før tiden.
 - **Start planen i dag:** før startdatoen vises en knapp som flytter starten til i dag (mål og måldato beholdes).
+- **Langrenn / ski:** velg «Langrenn» under aktiviteter (ved oppsett eller Juster mål). Da legges langtur,
+  kondisjonsturer, rolige turer og motbakkeintervaller på ski fra desember til mars («Langtur på ski»,
+  «Skitur, kupert», «Motbakkeintervaller på ski»), med egne instrukser og stemme i guidet økt. Hver planlagt
+  kondisjonsøkt kan byttes mellom ski og til fots med én knapp, f.eks. når det er lite snø – samme tid og
+  anstrengelse, så belastning og trygghetsregler er uendret. Valget beholdes når planen regnes om. Skiøkter fra
+  klokka krysser av dagens tur og merker den som skiøkt; høy makspuls på ski tolkes som intervaller.
+  Ekstraøkt kan registreres som «Langrenn / ski» eller «Langrenn – intervaller».
 - **Egne treningsdager:** velg 3–6 ukedager. Intervallene legges der du har hviledag etter, langturen i helga.
 - **Flytte eller bytte en økt** med en annen dag i samme uke (dager som ville gitt harde økter på rad er sperret).
 - **Gjør lettere i dag:** kortere økt eller bytt til rolig tur – bare nedover, alltid trygt.
@@ -93,7 +100,7 @@ Krever [Flutter](https://docs.flutter.dev/get-started/install) 3.50 eller nyere.
 
 ```bash
 flutter pub get
-flutter test          # 108 tester, blant annet trygghetsregler i test/kontroll_test.dart: plan, tapt økt, ekstra økter, etterregistrering, justering, klokke-import
+flutter test          # 119 tester, blant annet trygghetsregler i test/kontroll_test.dart: plan, tapt økt, ekstra økter, etterregistrering, justering, klokke-import
 flutter run           # på tilkoblet telefon eller emulator
 ```
 
