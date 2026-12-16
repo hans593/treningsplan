@@ -230,6 +230,7 @@ class _GuidedScreenState extends State<GuidedScreen> {
     final bg = step.isPrepare ? const Color(0xFF3D4842) : step.isRest ? const Color(0xFF2F6E55) : cs.primary;
     final elapsed = DateTime.now().difference(_started);
     final next = _i < _steps.length - 1 ? _steps[_i + 1] : null;
+    final nextEx = nextExerciseAfterRest(_steps, _i);
     final app = AppScope.of(context);
 
     return PopScope(
@@ -348,8 +349,12 @@ class _GuidedScreenState extends State<GuidedScreen> {
                 Text(exercises[step.exerciseId!]!.cue,
                     textAlign: TextAlign.center, style: const TextStyle(color: muted, fontSize: 14)),
               ],
+              if (nextEx != null) ...[
+                const SizedBox(height: 16),
+                _NextExercisePanel(step: nextEx, onTap: () => _showCue(nextEx.exerciseId!)),
+              ],
               const SizedBox(height: 16),
-              if (next != null)
+              if (next != null && nextEx == null)
                 Card(
                   child: ListTile(
                     leading: const Icon(Icons.arrow_forward),
@@ -410,4 +415,75 @@ class _GuidedScreenState extends State<GuidedScreen> {
       ),
     );
   }
+}
+
+/// Vises i pausene i styrkeøkter: hvilken øvelse som kommer etter pausen, og hvordan den gjøres.
+class _NextExercisePanel extends StatelessWidget {
+  final WorkoutStep step;
+  final VoidCallback onTap;
+  const _NextExercisePanel({required this.step, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final ex = exercises[step.exerciseId!]!;
+    final cs = Theme.of(context).colorScheme;
+    final round = RegExp(r'runde \d+ av \d+').firstMatch(step.title)?.group(0);
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFDCE6DF)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('NESTE ØVELSE ETTER PAUSEN',
+            style: TextStyle(color: brandOrange, fontWeight: FontWeight.w700, fontSize: 13, letterSpacing: 0.5)),
+        const SizedBox(height: 6),
+        Text(ex.name, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700, height: 1.15)),
+        const SizedBox(height: 4),
+        Text([if (round != null) round[0].toUpperCase() + round.substring(1), step.subtitle].join(' · '),
+            style: TextStyle(color: cs.primary, fontSize: 16, fontWeight: FontWeight.w600)),
+        const SizedBox(height: 14),
+        Center(
+          child: GestureDetector(
+            onTap: onTap,
+            child: ExerciseFigure(ex.id, size: 200),
+          ),
+        ),
+        const SizedBox(height: 16),
+        const Text('Slik gjør du den', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 8),
+        for (final (n, t) in cuePoints(ex.cue).indexed)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Container(
+                width: 24,
+                height: 24,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: cs.primaryContainer, shape: BoxShape.circle),
+                child: Text('${n + 1}', style: TextStyle(color: cs.onPrimaryContainer, fontWeight: FontWeight.w700, fontSize: 13)),
+              ),
+              const SizedBox(width: 10),
+              Expanded(child: Text(t, style: const TextStyle(fontSize: 16, height: 1.35))),
+            ]),
+          ),
+        const SizedBox(height: 4),
+        _line(Icons.fitness_center, 'Trener', ex.muscles),
+        const SizedBox(height: 6),
+        _line(Icons.south_east, 'Lettere variant', ex.easier),
+      ]),
+    );
+  }
+
+  Widget _line(IconData icon, String label, String text) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Icon(icon, size: 18, color: muted),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text.rich(TextSpan(children: [
+            TextSpan(text: '$label: ', style: const TextStyle(fontWeight: FontWeight.w600)),
+            TextSpan(text: text),
+          ]), style: const TextStyle(fontSize: 15, color: muted)),
+        ),
+      ]);
 }

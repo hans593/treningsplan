@@ -39,6 +39,9 @@ Hvis du står over en økt, foreslår appen hvordan du tar den igjen.
   borte en stund uten å registrere det, foreslår appen fravær samlet i stedet for mange varsler.
   «Tilbake nå» avslutter fraværet før tiden.
 - **Start planen i dag:** før startdatoen vises en knapp som flytter starten til i dag (mål og måldato beholdes).
+- **Neste øvelse i pausene:** i guidede styrkeøkter viser hver pause et stort panel under nedtellingen med
+  øvelsen som kommer etter pausen: navn, runde og repetisjoner, tegning, «Slik gjør du den» i nummererte punkter,
+  hvilke muskler den trener og en lettere variant. Trykk på tegningen for full instruks.
 - **Langrenn / ski:** velg «Langrenn» under aktiviteter (ved oppsett eller Juster mål). Da legges langtur,
   kondisjonsturer, rolige turer og motbakkeintervaller på ski fra desember til mars («Langtur på ski»,
   «Skitur, kupert», «Motbakkeintervaller på ski»), med egne instrukser og stemme i guidet økt. Hver planlagt
@@ -100,7 +103,7 @@ Krever [Flutter](https://docs.flutter.dev/get-started/install) 3.50 eller nyere.
 
 ```bash
 flutter pub get
-flutter test          # 119 tester, blant annet trygghetsregler i test/kontroll_test.dart: plan, tapt økt, ekstra økter, etterregistrering, justering, klokke-import
+flutter test          # 122 tester, blant annet trygghetsregler i test/kontroll_test.dart: plan, tapt økt, ekstra økter, etterregistrering, justering, klokke-import
 flutter run           # på tilkoblet telefon eller emulator
 ```
 

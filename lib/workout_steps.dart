@@ -168,6 +168,21 @@ List<WorkoutStep> stepsFor(
   return steps;
 }
 
+/// Øvelsen som kommer etter pausen i steg [i] – null hvis steg [i] ikke er en pause
+/// eller neste steg ikke er en øvelse (f.eks. motbakkedrag eller slutt).
+WorkoutStep? nextExerciseAfterRest(List<WorkoutStep> steps, int i) {
+  if (i < 0 || i >= steps.length - 1 || !steps[i].isRest) return null;
+  final n = steps[i + 1];
+  return n.exerciseId != null && exercises.containsKey(n.exerciseId) ? n : null;
+}
+
+/// Deler en instruks i korte punkter (én setning per punkt).
+List<String> cuePoints(String cue) => cue
+    .split(RegExp(r'(?<=[.!])\s+'))
+    .map((t) => t.trim().replaceAll(RegExp(r'\.$'), ''))
+    .where((t) => t.isNotEmpty)
+    .toList();
+
 /// Turøkter (alt som ikke er styrke) får beskjed underveis om hvor langt man er kommet.
 bool isWalk(Session s) => s.type != SessionType.styrkeA && s.type != SessionType.styrkeB;
 
